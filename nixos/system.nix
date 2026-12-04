@@ -280,6 +280,13 @@
   programs.gamemode.enable = true;
   hardware.steam-hardware.enable = true;
 
+  # ai
+  services.ollama = {
+    enable = true;
+    package = pkgs.ollama-cuda;
+    loadModels = [ "qwen3:14b" ];
+  };
+
   # packages
   environment.systemPackages = with pkgs; [
     aria2
@@ -323,6 +330,7 @@
     nvme-cli
     obs-studio
     obsidian
+    ollama
     ouch
     p7zip
     pavucontrol
