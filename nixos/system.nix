@@ -284,7 +284,7 @@
   services.ollama = {
     enable = true;
     package = pkgs.ollama-cuda;
-    loadModels = [ "huihui_ai/Qwen3.8-abliterated" ];
+    loadModels = [ "huihui_ai/qwen3-abliterated:14b" ];
   };
 
   # packages
