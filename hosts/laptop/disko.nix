@@ -38,7 +38,6 @@
               "/@" = {
                 mountpoint = "/";
                 mountOptions = [
-                  "subvol=@"
                   "compress=zstd:3"
                   "noatime"
                 ];
@@ -46,7 +45,6 @@
               "/@nix" = {
                 mountpoint = "/nix";
                 mountOptions = [
-                  "subvol=@nix"
                   "compress=zstd:3"
                   "noatime"
                 ];
@@ -54,7 +52,6 @@
               "/@home" = {
                 mountpoint = "/home";
                 mountOptions = [
-                  "subvol=@home"
                   "compress=zstd:3"
                   "noatime"
                 ];
@@ -63,7 +60,6 @@
               "/@log" = {
                 mountpoint = "/var/log";
                 mountOptions = [
-                  "subvol=@log"
                   "compress=zstd:3"
                   "noatime"
                 ];

@@ -77,7 +77,6 @@
   nix.nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
 
   nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
 
   programs.nh = {
     enable = true;
@@ -96,8 +95,8 @@
     enable = true;
     settings.Resolve = {
       DNS = [
-        "194.242.2.2#dns.mullvad.net"
-        "194.242.2.3#dns.mullvad.net"
+        "9.9.9.9#dns.quad9.net"
+        "149.112.112.112#dns.quad9.net"
       ];
       DNSOverTLS = true;
       Domains = [ "~." ];
@@ -202,6 +201,7 @@
   };
 
   security.pam.services.greetd.enableGnomeKeyring = true;
+  security.pam.services.hyprlock = { };
   services.udisks2.enable = true;
   services.flatpak.enable = true;
 
@@ -278,7 +278,6 @@
     capSysNice = true;
   };
   programs.gamemode.enable = true;
-  hardware.steam-hardware.enable = true;
 
   # ai
   services.ollama = {
@@ -330,7 +329,6 @@
     nvme-cli
     obs-studio
     obsidian
-    ollama
     ouch
     p7zip
     pavucontrol

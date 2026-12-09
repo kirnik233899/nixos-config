@@ -66,7 +66,10 @@
         projectRootFile = "flake.nix";
         programs.nixfmt.enable = true;
         programs.nixfmt.strict = true;
-        programs.statix.enable = true;
+        programs.statix = {
+          enable = true;
+          disabled-lints = (builtins.fromTOML (builtins.readFile ./statix.toml)).disabled;
+        };
         programs.deadnix.enable = true;
       };
 
@@ -86,7 +89,6 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = { inherit inputs; };
               home-manager.sharedModules = [ inputs.zen-browser.homeModules.beta ];
               home-manager.users.kirnik233899 = import ./home/${host}.nix;
             }
@@ -108,7 +110,10 @@
           pre-commit = git-hooks.lib.${system}.run {
             src = ./.;
             hooks = {
-              nixfmt.enable = true;
+              nixfmt = {
+                enable = true;
+                args = [ "--strict" ];
+              };
               statix.enable = true;
               deadnix.enable = true;
             };

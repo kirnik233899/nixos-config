@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ config, pkgs, ... }: {
   imports = [
     ../../nixos/system.nix
     ./hardware.nix
@@ -13,6 +13,7 @@
     prime = {
       offload.enable = true;
       offload.enableOffloadCmd = true;
+      offload.offloadCmdMainProgram = "nvidia-offload-driver";
       intelBusId = "PCI:0:2:0";
       nvidiaBusId = "PCI:2:0:0";
     };
@@ -21,7 +22,13 @@
   environment.sessionVariables.__EGL_VENDOR_LIBRARY_FILENAMES = "/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json";
 
   services.udev.packages = [ pkgs.brightnessctl ];
-  environment.systemPackages = [ pkgs.brightnessctl ];
+  environment.systemPackages = [
+    pkgs.brightnessctl
+    (pkgs.writeShellScriptBin "nvidia-offload" ''
+      unset __EGL_VENDOR_LIBRARY_FILENAMES
+      exec /run/current-system/sw/bin/${config.hardware.nvidia.prime.offload.offloadCmdMainProgram} "$@"
+    '')
+  ];
 
   # audio
   hardware.firmware = [

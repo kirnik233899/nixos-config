@@ -1,10 +1,50 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
 
+let
+  screenshot = pkgs.writeShellScript "niri-screenshot" ''
+    set -eu
+    region=$(slurp) || exit 0
+    dir="$HOME/Pictures/Screenshots"
+    temp=$(mktemp "$dir/.capture-XXXXXX.png")
+    trap 'rm -f "$temp"' EXIT
+    grim -g "$region" "$temp"
+    if [[ $1 == annotate ]]; then
+      satty --filename - < "$temp"
+    else
+      file="$dir/$(date +%Y-%m-%d_%H-%M-%S_%N).png"
+      mv -- "$temp" "$file"
+      wl-copy --type image/png < "$file"
+    fi
+  '';
+
+  recordScreen = pkgs.writeShellApplication {
+    name = "niri-record-screen";
+    runtimeInputs = [
+      config.programs.niri.package
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.slurp
+      pkgs.wf-recorder
+    ];
+    text = ''
+      outputs=$(niri msg --json outputs | jq -r '.[] | select(.current_mode != null) | .name')
+      [[ -n "$outputs" ]] || exit 1
+      if [[ "$outputs" == *$'\n'* ]]; then
+        output=$(slurp -or -f '%l') || exit 0
+      else
+        output=$outputs
+      fi
+      exec wf-recorder -o "$output" --audio=@DEFAULT_MONITOR@ \
+        -f "$HOME/Videos/$(date +%Y-%m-%d_%H-%M-%S_%N).mp4"
+    '';
+  };
+in
 {
   # home
   home.username = "kirnik233899";
@@ -96,7 +136,7 @@
       "..." = "cd ../..";
       "...." = "cd ../../..";
 
-      nca = "nh clean all";
+      nca = "nh clean all ${osConfig.programs.nh.clean.extraArgs}";
       nfu = "nix flake update --flake ~/nixos-config";
 
       gs = "git status";
@@ -399,6 +439,14 @@
   };
 
   # editor
+  home.packages = with pkgs; [
+    lua-language-server
+    nixd
+    nixfmt
+    stylua
+    tree-sitter
+  ];
+
   xdg.configFile."nvim".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/nvim";
 
@@ -487,7 +535,13 @@
       "Mod+T".action = spawn "kitty";
       "Mod+R".action = spawn "fuzzel";
       "Mod+E".action = spawn "kitty" "-e" "yazi";
-      "Mod+V".action = spawn "sh" "-c" "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy";
+      "Mod+V".action = spawn "sh" "-c" ''
+        entry=$(cliphist list | fuzzel --dmenu) || exit 0
+        [ -n "$entry" ] || exit 0
+        temp=$(mktemp "$XDG_RUNTIME_DIR/cliphist-XXXXXX") || exit 1
+        trap 'rm -f "$temp"' EXIT
+        printf '%s\n' "$entry" | cliphist decode > "$temp" && wl-copy < "$temp"
+      '';
       "Mod+N".action = spawn "swaync-client" "-t" "-sw";
       "Mod+Escape".action = spawn "hyprlock";
 
@@ -573,16 +627,19 @@
         allow-when-locked = true;
         action = spawn "wpctl" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+";
       };
-      "Mod+F7".action =
-        spawn "sh" "-c"
-          "pkill wf-recorder || wf-recorder --audio=@DEFAULT_MONITOR@ -f ~/Videos/$(date +%Y-%m-%d_%H-%M-%S).mp4";
+      "Mod+F7".action = spawn "sh" "-c" ''
+        unit=niri-screen-recording.service
+        if systemctl --user is-active --quiet "$unit"; then
+          exec systemctl --user stop "$unit"
+        fi
+        exec systemd-run --user --collect --unit="$unit" --property=PartOf=graphical-session.target \
+          --setenv=WAYLAND_DISPLAY --setenv=NIRI_SOCKET ${lib.getExe recordScreen}
+      '';
       "Mod+F11".action = spawn "bemoji";
       "Mod+F12".action = spawn "qalculate-gtk";
 
-      "Print".action =
-        spawn "sh" "-c"
-          "grim -g \"$(slurp)\" - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy";
-      "Mod+Print".action = spawn "sh" "-c" "grim -g \"$(slurp)\" - | satty --filename -";
+      "Print".action = spawn "${screenshot}" "save";
+      "Mod+Print".action = spawn "${screenshot}" "annotate";
 
       "Mod+Shift+Q".action = quit;
     };
