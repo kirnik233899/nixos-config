@@ -655,6 +655,16 @@ in
   # bar
   programs.waybar = {
     enable = true;
+    package = lib.mkIf (pkgs.waybar.version == "0.16.0") (
+      pkgs.waybar.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [
+          (pkgs.fetchpatch {
+            url = "https://github.com/Alexays/Waybar/commit/0e6b7c0467a2582c493e40b0c90f39bf29b18f9e.patch";
+            hash = "sha256-9wScvig5X0YeKKcLgmAU6NBJWZdWkSV5r6KwYW9AU+c=";
+          })
+        ];
+      })
+    );
     systemd.enable = true;
 
     settings.mainBar = {
