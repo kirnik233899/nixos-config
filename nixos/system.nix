@@ -362,6 +362,5 @@
     xwayland-satellite
     zathura
     zip
-    zoom-us
   ];
 }
