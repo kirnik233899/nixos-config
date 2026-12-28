@@ -279,13 +279,6 @@
   };
   programs.gamemode.enable = true;
 
-  # ai
-  services.ollama = {
-    enable = true;
-    package = pkgs.ollama-cuda;
-    loadModels = [ "huihui_ai/qwen3-abliterated:14b" ];
-  };
-
   # packages
   environment.systemPackages = with pkgs; [
     aria2
