@@ -139,6 +139,9 @@ in
       nca = "nh clean all ${osConfig.programs.nh.clean.extraArgs}";
       nfu = "nix flake update --flake ~/nixos-config";
 
+      cxn = "codex --cd ~/nixos-config --sandbox read-only --ask-for-approval never";
+      cxnw = "codex --cd ~/nixos-config --sandbox workspace-write --ask-for-approval on-request";
+
       gs = "git status";
       ga = "git add";
       gc = "git commit";

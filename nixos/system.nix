@@ -287,9 +287,11 @@
     bemoji
     blender
     bottles
+    bubblewrap
     cava
     cbonsai
     cmatrix
+    codex
     curl
     duf
     dust
