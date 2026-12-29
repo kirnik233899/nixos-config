@@ -450,8 +450,19 @@ in
     tree-sitter
   ];
 
-  xdg.configFile."nvim".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config/nvim";
+  xdg.configFile =
+    let
+      nvim = "${config.home.homeDirectory}/nixos-config/nvim";
+      link = config.lib.file.mkOutOfStoreSymlink;
+    in
+    {
+      "nvim/init.lua".source = ../nvim/init.lua;
+      "nvim/lua".source = ../nvim/lua;
+      "nvim/.neoconf.json".source = ../nvim/.neoconf.json;
+      "nvim/stylua.toml".source = ../nvim/stylua.toml;
+      "nvim/lazy-lock.json".source = link "${nvim}/lazy-lock.json";
+      "nvim/lazyvim.json".source = link "${nvim}/lazyvim.json";
+    };
 
   # browser
   programs.zen-browser = {
