@@ -23,6 +23,13 @@ let
     fi
   '';
 
+  ocr = pkgs.tesseract.override {
+    enableLanguages = [
+      "rus"
+      "eng"
+    ];
+  };
+
   recordScreen = pkgs.writeShellApplication {
     name = "niri-record-screen";
     runtimeInputs = [
@@ -658,7 +665,32 @@ in
         allow-when-locked = true;
         action = spawn "wpctl" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+";
       };
-      "Mod+F7".action = spawn "sh" "-c" ''
+      "Mod+F7" = {
+        repeat = false;
+        action = power-off-monitors;
+      };
+      "Mod+F8" = {
+        repeat = false;
+        action = spawn "sh" "-c" ''
+          color=$(niri msg pick-color | grep -Eo '#[[:xdigit:]]{6}$') || exit 0
+          printf %s "$color" | wl-copy
+        '';
+      };
+      "Mod+F9" = {
+        repeat = false;
+        action = spawn "bash" "-o" "pipefail" "-c" ''
+          region=$(slurp) || exit 0
+          text=$(grim -g "$region" - | ${lib.getExe ocr} stdin stdout -l rus+eng) || exit 1
+          [ -n "$text" ] || exit 0
+          printf %s "$text" | wl-copy
+        '';
+      };
+      "Mod+F11".action = spawn "bemoji";
+      "Mod+F12".action = spawn "qalculate-gtk";
+
+      "Print".action = spawn "${screenshot}" "save";
+      "Mod+Print".action = spawn "${screenshot}" "annotate";
+      "Mod+Shift+Print".action = spawn "sh" "-c" ''
         unit=niri-screen-recording.service
         if systemctl --user is-active --quiet "$unit"; then
           exec systemctl --user stop "$unit"
@@ -666,11 +698,6 @@ in
         exec systemd-run --user --collect --unit="$unit" --property=PartOf=graphical-session.target \
           --setenv=WAYLAND_DISPLAY --setenv=NIRI_SOCKET ${lib.getExe recordScreen}
       '';
-      "Mod+F11".action = spawn "bemoji";
-      "Mod+F12".action = spawn "qalculate-gtk";
-
-      "Print".action = spawn "${screenshot}" "save";
-      "Mod+Print".action = spawn "${screenshot}" "annotate";
 
       "Mod+Shift+Q".action = quit;
     };

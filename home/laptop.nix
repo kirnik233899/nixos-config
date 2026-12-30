@@ -22,6 +22,10 @@
   programs.niri.settings.binds = with config.lib.niri.actions; {
     "Mod+F5".action = spawn "brightnessctl" "-d" "intel_backlight" "set" "5%-";
     "Mod+F6".action = spawn "brightnessctl" "-d" "intel_backlight" "set" "5%+";
+    "Mod+F10" = {
+      repeat = false;
+      action.toggle-touchpad = [ ];
+    };
   };
 
   # bar
