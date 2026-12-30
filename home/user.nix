@@ -743,12 +743,30 @@ in
         "niri/window"
       ];
       modules-center = [
-        "clock"
+        "group/time"
         "privacy"
       ];
 
       "niri/window" = {
         max-length = 50;
+      };
+
+      "group/time" = {
+        orientation = "horizontal";
+        modules = [
+          "pulseaudio#microphone"
+          "clock"
+        ];
+      };
+
+      "pulseaudio#microphone" = {
+        format = "{format_source}";
+        format-source = "";
+        format-source-muted = "<span size='150%'></span>";
+        on-click = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0";
+        on-scroll-up = "";
+        on-scroll-down = "";
+        tooltip-format = "{source_desc}";
       };
 
       clock = {
@@ -832,6 +850,10 @@ in
       }
       #temperature.critical {
         color: #ff5555;
+      }
+      #pulseaudio.microphone {
+        margin-right: 12px;
+        color: @base03;
       }
       #pulseaudio.muted {
         color: @base03;
