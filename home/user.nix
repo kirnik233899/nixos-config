@@ -544,6 +544,22 @@ in
           "${config.home.homeDirectory}/Videos/abstract-purple.mp4"
         ];
       }
+      {
+        command = [
+          "sh"
+          "-c"
+          ''
+            wl-paste --list-types >/dev/null 2>&1 && exit 0
+            entry=$(cliphist list | head -n 1)
+            [ -n "$entry" ] || exit 0
+            temp=$(mktemp "$XDG_RUNTIME_DIR/cliphist-XXXXXX") || exit 1
+            trap 'rm -f "$temp"' EXIT
+            printf '%s\n' "$entry" | cliphist decode > "$temp" || exit 1
+            [ -s "$temp" ] || exit 0
+            wl-paste --list-types >/dev/null 2>&1 || wl-copy < "$temp"
+          ''
+        ];
+      }
     ];
 
     binds = with config.lib.niri.actions; {
@@ -662,6 +678,13 @@ in
 
   # autostart
   services.cliphist.enable = true;
+  services.wl-clip-persist = {
+    enable = true;
+    extraOptions = [
+      "--all-mime-type-regex"
+      "^(?!x-kde-passwordManagerHint).+"
+    ];
+  };
   services.network-manager-applet.enable = true;
   services.blueman-applet.enable = true;
   services.udiskie.enable = true;
