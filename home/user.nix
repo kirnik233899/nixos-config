@@ -235,10 +235,11 @@ in
     settings = {
       logo = {
         type = "builtin";
-        source = "GrapheneOS";
+        source = "locos";
         color = {
-          "1" = "blue";
-          "2" = "blue";
+          "1" = "#000000";
+          "2" = "#FFCF5C";
+          "3" = "#FFFFFF";
         };
       };
       display.separator = " => ";
