@@ -1,21 +1,17 @@
-local colors = {
-  base00 = "#000000",
-  base01 = "#231a40",
-  base02 = "#432d59",
-  base03 = "#593380",
-  base04 = "#7b43bf",
-  base05 = "#b08ae6",
-  base06 = "#9045e6",
-  base07 = "#a366ff",
-  base08 = "#a82ee6",
-  base09 = "#bb66cc",
-  base0A = "#f29df2",
-  base0B = "#41d9bf",
-  base0C = "#40dfff",
-  base0D = "#326ee6",
-  base0E = "#7e5ce6",
-  base0F = "#a886bf",
-}
+local function stylix_colors()
+  local lines = vim.fn.readfile("/etc/stylix/palette.json")
+  local palette = vim.json.decode(table.concat(lines, "\n"))
+  local colors = {}
+
+  for i = 0, 15 do
+    local key = ("base%02X"):format(i)
+    local value = palette[key]
+    assert(type(value) == "string" and value:match("^%x%x%x%x%x%x$"), "Invalid color: " .. key)
+    colors[key] = "#" .. value
+  end
+
+  return colors
+end
 
 return {
   { "RRethy/base16-nvim", lazy = false, priority = 1000 },
@@ -23,7 +19,19 @@ return {
     "LazyVim/LazyVim",
     opts = {
       colorscheme = function()
-        require("base16-colorscheme").setup(colors)
+        local theme = require("base16-colorscheme")
+        local ok, colors = pcall(stylix_colors)
+
+        if not ok then
+          colors = vim.tbl_extend("force", theme.colorschemes.darkviolet, {
+            base04 = "#7b43bf",
+            base0B = "#41d9bf",
+            base0D = "#326ee6",
+          })
+          vim.notify_once("Stylix palette unavailable. Using Dark Violet.", vim.log.levels.WARN)
+        end
+
+        theme.setup(colors)
       end,
     },
   },
