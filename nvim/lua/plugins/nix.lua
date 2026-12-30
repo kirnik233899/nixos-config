@@ -13,6 +13,9 @@ return {
   {
     "stevearc/conform.nvim",
     opts = {
+      formatters = {
+        nixfmt = { prepend_args = { "--strict" } },
+      },
       formatters_by_ft = {
         nix = { "nixfmt" },
         lua = { "stylua" },
