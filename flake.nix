@@ -66,6 +66,7 @@
         projectRootFile = "flake.nix";
         programs.nixfmt.enable = true;
         programs.nixfmt.strict = true;
+        programs.stylua.enable = true;
         programs.statix = {
           enable = true;
           disabled-lints = (builtins.fromTOML (builtins.readFile ./statix.toml)).disabled;
