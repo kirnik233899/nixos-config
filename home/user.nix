@@ -454,6 +454,8 @@ in
     lua-language-server
     nixd
     nixfmt
+    pyright
+    ruff
     stylua
     tree-sitter
   ];

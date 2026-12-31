@@ -327,6 +327,7 @@
     pipes
     prismlauncher
     protontricks
+    python3
     qalculate-gtk
     ripgrep
     rsync
