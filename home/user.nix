@@ -762,7 +762,7 @@ in
       "pulseaudio#microphone" = {
         format = "{format_source}";
         format-source = "";
-        format-source-muted = "<span size='150%'></span>";
+        format-source-muted = "<span size='200%'></span>";
         on-click = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0";
         on-scroll-up = "";
         on-scroll-down = "";
