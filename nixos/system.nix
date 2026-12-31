@@ -55,10 +55,6 @@
       "flakes"
     ];
     auto-optimise-store = true;
-    trusted-users = [
-      "root"
-      "kirnik233899"
-    ];
     substituters = [
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"
