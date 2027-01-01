@@ -292,8 +292,6 @@
     nodejs
     obs-studio
     obsidian
-    ouch
-    p7zip
     pavucontrol
     protontricks
     python3
@@ -306,7 +304,6 @@
     telegram-desktop
     tor-browser
     transmission_4-gtk
-    unrar
     unzip
     vesktop
     winetricks
