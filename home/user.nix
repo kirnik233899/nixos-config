@@ -144,7 +144,6 @@ in
       "...." = "cd ../../..";
 
       nca = "nh clean all ${osConfig.programs.nh.clean.extraArgs}";
-      nfu = "nix flake update --flake ~/nixos-config";
 
       cxn = "codex --cd ~/nixos-config --sandbox read-only --ask-for-approval never";
       cxnw = "codex --cd ~/nixos-config --sandbox workspace-write --ask-for-approval on-request";
@@ -179,6 +178,29 @@ in
       export LESS_TERMCAP_so=$'\e[1;44;33m'
       export LESS_TERMCAP_ue=$'\e[0m'
       export LESS_TERMCAP_us=$'\e[1;32m'
+
+      unalias nfu 2>/dev/null || true
+      nfu() (
+        cd ~/nixos-config || return 1
+        local files=(flake.lock)
+        if (( $# == 0 )); then
+          local dir="''${XDG_CONFIG_HOME:-$HOME/.config}/''${NVIM_APPNAME:-nvim}"
+          [[ ! -L $dir && $dir/lazy-lock.json -ef nvim/lazy-lock.json && $dir/lazyvim.json -ef nvim/lazyvim.json ]] || { echo "Check $dir"; return 1; }
+          files+=(nvim/lazy-lock.json nvim/lazyvim.json)
+        elif [[ $# != 1 || ( $1 != nixpkgs && $1 != home-manager ) ]]; then
+          echo "nfu [nixpkgs|home-manager]"; return 1
+        fi
+        git diff --quiet -- $files && git diff --cached --quiet -- $files || { echo "Check git status"; return 1; }
+        nix flake update "$@" || return 1
+        (( $# )) || nvim --headless -n -i NONE -c 'lua
+          local failed = require("lazy.manage.checker").has_errors
+          assert(vim.v.errmsg == "" and not failed())
+          require("lazy.core.config").options.headless.process = false
+          require("lazy").update({ wait = true, show = false })
+          if vim.v.errmsg == "" and not failed() then vim.cmd("qa!") end
+        ' -c 'cquit 1' || return 1
+        git --no-pager diff --stat HEAD -- $files
+      )
 
       if [[ -o interactive ]] && command -v fastfetch &>/dev/null; then
         fastfetch
