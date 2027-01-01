@@ -24,11 +24,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,7 +48,6 @@
       niri,
       disko,
       stylix,
-      sops-nix,
       treefmt-nix,
       git-hooks,
       ...
@@ -83,7 +77,6 @@
             disko.nixosModules.disko
             niri.nixosModules.niri
             stylix.nixosModules.stylix
-            sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             ./hosts/${host}/configuration.nix
             ./hosts/${host}/disko.nix
@@ -122,14 +115,7 @@
         in
         pkgs.mkShell {
           inherit (pre-commit) shellHook;
-          buildInputs =
-            pre-commit.enabledPackages
-            ++ (with pkgs; [
-              nixd
-              sops
-              ssh-to-age
-              age
-            ]);
+          buildInputs = pre-commit.enabledPackages ++ [ pkgs.nixd ];
         };
     };
 }

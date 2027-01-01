@@ -1,7 +1,4 @@
 { pkgs, inputs, ... }: {
-  # secrets
-  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
-
   # storage
   services.btrfs.autoScrub = {
     enable = true;
@@ -103,8 +100,6 @@
     enable = true;
     gui.enable = true;
   };
-
-  services.i2pd.enable = true;
 
   # audio
   security.rtkit.enable = true;
@@ -266,22 +261,15 @@
   # gaming
   programs.steam = {
     enable = true;
-    gamescopeSession.enable = true;
     extraCompatPackages = [ pkgs.proton-ge-bin ];
-  };
-  programs.gamescope = {
-    enable = true;
-    capSysNice = true;
   };
   programs.gamemode.enable = true;
 
   # packages
   environment.systemPackages = with pkgs; [
-    aria2
     asciiquarium-transparent
     bat
     bemoji
-    blender
     bottles
     bubblewrap
     cava
@@ -290,7 +278,6 @@
     codex
     curl
     duf
-    dust
     eza
     fd
     file
@@ -298,20 +285,10 @@
     gimp
     git
     gnumake
-    goverlay
-    gptfdisk
     grim
-    heroic
-    htop
-    imagemagick
     imv
-    inkscape
-    inxi
-    jetbrains.pycharm
     libreoffice-stable
     lm_sensors
-    lutris
-    mangohud
     mpv
     mpvpaper
     neovim
@@ -325,7 +302,6 @@
     pavucontrol
     pciutils
     pipes
-    prismlauncher
     protontricks
     python3
     qalculate-gtk
@@ -337,17 +313,12 @@
     smartmontools
     spotify
     telegram-desktop
-    tmux
     tor-browser
     transmission_4-gtk
     unrar
     unzip
     usbutils
     vesktop
-    vim
-    vkbasalt
-    vscodium
-    wf-recorder
     winetricks
     wineWow64Packages.staging
     wl-clipboard
