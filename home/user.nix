@@ -662,6 +662,7 @@ in
       "Mod+WheelScrollUp".action = focus-column-left;
 
       "Mod+F1" = {
+        repeat = false;
         allow-when-locked = true;
         action = spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle";
       };
@@ -674,10 +675,12 @@ in
         action = spawn "wpctl" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+";
       };
       "Mod+F4" = {
+        repeat = false;
         allow-when-locked = true;
         action = spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle";
       };
       "XF86AudioMute" = {
+        repeat = false;
         allow-when-locked = true;
         action = spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle";
       };
@@ -714,6 +717,7 @@ in
 
       "Print".action = spawn "${screenshot}" "save";
       "Mod+Print".action = spawn "${screenshot}" "annotate";
+      "Mod+Shift+Print".repeat = false;
       "Mod+Shift+Print".action = spawn "sh" "-c" ''
         unit=niri-screen-recording.service
         if systemctl --user is-active --quiet "$unit"; then
