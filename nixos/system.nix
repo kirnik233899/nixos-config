@@ -267,14 +267,11 @@
 
   # packages
   environment.systemPackages = with pkgs; [
-    asciiquarium-transparent
     bat
     bemoji
     bottles
     bubblewrap
     cava
-    cbonsai
-    cmatrix
     codex
     curl
     duf
@@ -288,36 +285,29 @@
     grim
     imv
     libreoffice-stable
-    lm_sensors
     mpv
     mpvpaper
     neovim
     networkmanagerapplet
     nodejs
-    nvme-cli
     obs-studio
     obsidian
     ouch
     p7zip
     pavucontrol
-    pciutils
-    pipes
     protontricks
     python3
     qalculate-gtk
     ripgrep
     rsync
     satty
-    sl
     slurp
-    smartmontools
     spotify
     telegram-desktop
     tor-browser
     transmission_4-gtk
     unrar
     unzip
-    usbutils
     vesktop
     winetricks
     wineWow64Packages.staging
